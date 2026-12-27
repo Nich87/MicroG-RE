@@ -6,7 +6,7 @@
 
 buildscript {
     ext.applicationNamespace = "com.google.android.gms"
-    ext.basePackageName = "app.revanced"
+    ext.basePackageName = "app.morphe"
 
     ext.cronetVersion = '102.5005.125'
     ext.wearableVersion = '0.1.1'
@@ -75,8 +75,8 @@ buildscript {
 }
 
 // RE specific version name and code
-def ourGmsVersionCode = 255070313
-def ourGmsVersionName = "7.3.1"
+def ourGmsVersionCode = 255070352
+def ourGmsVersionName = "8.0.0"
 def ourVendingVersionCode = ourGmsVersionCode
 def ourVendingVersionName = ourGmsVersionName
 
@@ -86,7 +86,7 @@ allprojects {
     apply plugin: 'idea'
 
     group = providers.gradleProperty('group').getOrElse('com.github.Nich87.MicroG-RE')
-    version = providers.gradleProperty('version').getOrElse('7.2.2-npatch2')
+    version = providers.gradleProperty('version').getOrElse('8.0.0-npatch1')
     ext.vendingAppVersionName = ourVendingVersionName
     ext.vendingAppVersionCode = ourVendingVersionCode
     ext.appVersionCode = ourGmsVersionCode

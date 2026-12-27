@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <queries>
-        <package android:name="app.revanced.android.gms" />
+        <package android:name="${basePackageName}.android.gms" />
     </queries>
     <application>
         <service

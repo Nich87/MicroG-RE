@@ -97,7 +97,7 @@
     <string name="games_info_title"><xliff:g example="F-Droid">%1$s</xliff:g> 想要使用 Play 遊戲</string>
     <string name="games_info_content">使用 Play 遊戲需要安裝 Google Play 遊戲應用程式。應用程式可能可以在沒有 Play 遊戲的情況下繼續運作，但可能會出現非預期的行為。</string>
     <string name="pick_place_title">選擇地點</string>
-    <string name="place_picker_select_title">選擇此位置</string>
+    <string name="place_picker_select_title">選取此位置</string>
     <string name="place_picker_nearby_places">附近地點</string>
     <string name="network_type_mobile">行動網路</string>
     <string name="network_type_wifi">Wi-Fi</string>
@@ -140,6 +140,8 @@
     <string name="pref_auth_two_step_verification_summary">啟用時，裝置可以接收來自 Google 的兩步驟驗證提示（需要雲端訊息）。</string>
     <string name="pref_auth_allow_find_devices_title">允許回應 Google 裝置尋找器</string>
     <string name="pref_auth_allow_find_devices_summary">啟用時，裝置可以回應來自 Google 的「尋找我的裝置」通知（需要雲端訊息）。</string>
+    <string name="pref_auth_trust_package_override_request_title">自動授予所有應用程式的授權請求</string>
+    <string name="pref_auth_trust_package_override_request_summary">啟用後，它會自動接受來自未在 MicroG 註冊之應用程式請求 Google 帳戶存取令牌的對話框。</string>
     <string name="pref_checkin_enable_summary">將您的裝置註冊到 Google 服務，並建立唯一的裝置識別碼。microG 會從註冊資料中移除除您的 Google 帳戶名稱之外的識別資訊。</string>
     <string name="pref_device_registration_android_id">Android ID</string>
     <string name="checkin_not_registered">尚未註冊</string>
@@ -179,15 +181,39 @@
     <string name="pref_gcm_enable_mcs_summary">雲端訊息是許多第三方應用程式使用的推播通知供應商。要使用它，您必須啟用裝置註冊。</string>
     <string name="pref_gcm_confirm_new_apps_title">確認新的應用程式</string>
     <string name="pref_gcm_confirm_new_apps_summary">在重新註冊應用程式以接收推播通知前詢問。</string>
-    <string name="pref_about_title">關於 MicroG RE</string>
+    <string name="pref_about_title">關於 MicroG</string>
     <string name="pref_hide_launcher_icon">隱藏啟動器圖示</string>
     <string name="hide_launcher_icon_dialog_message">若啟用，MicroG 將在應用程式啟動器中隱藏。可從裝置系統應用程式清單中的應用程式資訊開啟 MicroG。</string>
+    <!-- Normal (icon) build: turning on "Hide icon in launcher" switches to the no-icon build. -->
+    <string name="hide_launcher_icon_switch_title">切換至無圖示版本？</string>
+    <string name="hide_launcher_icon_switch_message">此版本無法隱藏圖示。若要隱藏，MicroG 將從 GitHub 下載無圖示版本並覆蓋安裝。您的帳戶和設定將予以保留。\n\n之後，請從裝置設定中的「應用程式資訊」頁面開啟 MicroG。</string>
+    <string name="hide_launcher_icon_switch_action">下載並安裝</string>
     <string name="hide_launcher_icon_updating_title">請稍候，應用程式正在更新</string>
     <string name="pref_language_title">語言</string>
     <string name="pref_language_system_default">系統預設</string>
     <string name="pref_github_summary">原始碼儲存庫</string>
     <string name="pref_update_title">檢查更新</string>
     <string name="pref_update_summary">前往 GitHub 檢查是否有更新版本。</string>
+    <string name="pref_app_settings_title">應用程式設定</string>
+    <string name="pref_app_settings_summary">語言、外觀、啟動器圖示與更新</string>
+    <string name="prefcat_app_settings_general">一般</string>
+    <string name="prefcat_app_settings_updates">更新</string>
+    <string name="pref_pure_black_title">純黑</string>
+    <string name="pref_pure_black_summary">在深色模式中使用純黑背景</string>
+    <string name="pref_blur_effect_title">模糊效果</string>
+    <string name="pref_blur_effect_summary">模糊選單、對話框和浮動按鈕後方的內容</string>
+    <!-- Contributors and supporters sheets (opened from About), as in Morphe Manager -->
+    <string name="people_all_time">所有時間</string>
+    <string name="people_6_months">6 個月</string>
+    <string name="people_3_months">3 個月</string>
+    <string name="people_period">期間</string>
+    <string name="people_supporters_description">Open Collective 上的贊助者</string>
+    <string name="people_become_supporter">成為支持者</string>
+    <string name="people_more">以及另外 %s 位</string>
+    <string name="people_unavailable">無法載入清單</string>
+    <string name="people_prior_development">先前開發</string>
+    <string name="contributor_profile">GitHub 個人資料</string>
+    <string name="contributor_commits_search">在 GitHub 上搜尋其提交</string>
     <string name="update_include_prerelease">包括開發版本</string>
     <string name="update_available_title">有可用更新</string>
     <string name="update_available_prerelease_title">有可用更新（預先發佈版）</string>
@@ -195,24 +221,36 @@
     <string name="update_now">更新</string>
     <string name="update_whats_new">更新內容</string>
     <string name="update_ignore">忽略</string>
+    <string name="update_later">稍後</string>
+    <string name="update_prerelease_badge">預先發佈</string>
+    <string name="update_installed_label">已安裝</string>
+    <string name="update_new_label">新增</string>
+    <string name="update_download_size">下載大小：%s</string>
+    <string name="update_download_connecting">正在連線……</string>
+    <string name="update_download_progress">%2$s 的 %1$s</string>
+    <string name="update_download_speed">%s/秒</string>
+    <string name="update_download_speed_eta">%1$s/秒 · %2$s</string>
     <string name="update_downloading_title">正在下載更新……</string>
     <string name="update_download_failed">下載失敗。請檢查連線後再試一次。</string>
     <string name="update_signature_mismatch">無法更新應用程式，簽章不同。</string>
     <string name="update_failed_title">更新失敗</string>
+    <string name="update_download_from_website">從 Morphe 網站下載更新</string>
     <string name="update_permission_required_title">需要權限</string>
     <string name="update_permission_required_message">若要安裝更新，請在系統設定中允許 MicroG 安裝未知應用程式。</string>
     <string name="update_open_settings">設定</string>
     <string name="update_check_failed">無法檢查更新。請檢查連線後再試一次。</string>
     <string name="update_up_to_date_title">您已是最新版本</string>
-    <string name="update_up_to_date_message">MicroG-RE v%s 是最新版本。</string>
+    <string name="update_up_to_date_message">MicroG v%s 是最新版本。</string>
+    <string name="about_update_available">可用更新：%s</string>
     <string name="update_notification_title">有可用更新</string>
     <string name="update_notification_text">新版本 v%s 可用，點擊以更新</string>
     <string name="update_notification_channel">更新</string>
     <string name="update_notification_permission_title">通知</string>
-    <string name="update_notification_permission_message">為了在新更新可用時通知您，MicroG-RE 需要傳送通知的權限。請允許通知，以便收到更新提醒。</string>
+    <string name="update_notification_permission_message">為了在有新更新時通知您，MicroG 需要發送通知的權限。請允許通知，以便您能收到更新提醒。</string>
     <string name="update_notification_permission_allow">允許</string>
     <string name="update_notification_permission_not_now">以後再說</string>
     <string name="update_notification_permission_open_settings">開啟設定</string>
+    <string name="update_notification_permission_dont_show_again">不再顯示</string>
     <string name="gcm_unregister_app">取消註冊</string>
     <string name="gcm_no_message_yet">尚未收到任何訊息</string>
     <string name="gcm_last_message_at">上次訊息：<xliff:g example="Yesterday, 02:20 PM">%1$s</xliff:g></string>
@@ -271,7 +309,7 @@ microG GmsCore 包含 SafetyNet 的免費實作，但官方伺服器要求 Safet
     <string name="pref_device_registration_import_custom_profile_title">匯入裝置設定檔</string>
     <string name="pref_device_registration_serial_title">序號</string>
     <string name="pref_device_registration_import_custom_profile_summary">從檔案管理員匯入裝置設定檔</string>
-    <string name="pref_device_registration_select_profile_title">選擇個人資料</string>
+    <string name="pref_device_registration_select_profile_title">選取個人資料</string>
     <string name="pref_device_registration_device_profile_category">裝置設定檔</string>
     <string name="pref_safetynet_recent_uses">最近使用</string>
     <string name="pref_safetynet_recent_attestation_summary">驗證：%s</string>
@@ -359,7 +397,7 @@ microG 以「盡力而為」的基礎提供，無法保證行為完全符合預�
     <string name="games_leaderboard_list_title">排行榜</string>
     <string name="games_leaderboards_score_label">分數：%1$s</string>
     <string name="games_snapshot_empty_text">尚未儲存任何遊戲存檔</string>
-    <string name="games_snapshot_choose_btn_text">選擇</string>
+    <string name="games_snapshot_choose_btn_text">選取</string>
     <string name="games_snapshot_delete_btn_text">刪除</string>
     <string name="games_delete_snapshot_dialog_title">刪除已儲存的遊戲</string>
     <string name="games_delete_snapshot_dialog_message">您確定要刪除此已儲存的遊戲嗎？</string>
@@ -374,7 +412,7 @@ microG 以「盡力而為」的基礎提供，無法保證行為完全符合預�
     <string name="games_change_default_account_explanation">此帳戶用於自動登入遊戲、儲存您的遊戲進度與設定。變更預設帳戶或登出可能會重設您已玩過的遊戲的進度與設定。</string>
     <string name="games_change_per_game_title">依遊戲變更帳戶</string>
     <string name="games_change_per_game_description">變更所選遊戲的帳戶或登出該遊戲，可能會重設該遊戲的進度與設定。</string>
-    <string name="games_change_default_account_for_all_games_dialog_title">選擇新預設帳戶的選項</string>
+    <string name="games_change_default_account_for_all_games_dialog_title">選取新預設帳戶的選項</string>
     <string name="games_change_default_account_for_all_games_dialog_description">目前預設帳戶：%1$s</string>
     <string name="games_change_default_account_for_all_games_dialog_option_only_for_new_games_title">僅變更新遊戲的預設帳戶</string>
     <string name="games_change_default_account_for_all_games_dialog_option_only_for_new_games_description">您不會失去已玩過遊戲的進度與設定存取權。但您的進度會分散於多個帳戶。</string>
@@ -382,7 +420,7 @@ microG 以「盡力而為」的基礎提供，無法保證行為完全符合預�
     <string name="games_change_default_account_for_all_games_dialog_option_for_all_games_description">您可能會失去已玩過遊戲的進度與設定存取權。我們會重新啟動遊戲以套用您的變更。</string>
     <string name="games_change_default_account_for_all_games_dialog_option_sign_out_of_all_games_title"> 登出所有遊戲 </string>
     <string name="games_change_default_account_for_all_games_dialog_option_sign_out_of_all_games_description">您可能會失去已玩過遊戲的進度與設定存取權。我們會重新啟動遊戲以套用您的變更。</string>
-    <string name="games_change_per_game_dialog_title">為此遊戲選擇選項</string>
+    <string name="games_change_per_game_dialog_title">為此遊戲選取選項</string>
     <string name="games_change_per_game_dialog_description">變更帳戶或登出可能會重設此遊戲的進度與設定</string>
     <string name="games_change_per_game_dialog_option_use_player">使用 %1$s</string>
     <string name="games_change_per_game_dialog_option_use_player_snackbar_success_message">您將使用 %1$s 登入此遊戲</string>
@@ -481,16 +519,25 @@ microG 以「盡力而為」的基礎提供，無法保證行為完全符合預�
     <string name="self_check_resolution_notifications">點選此處開啟通知設定。通知用於在啟用電池最佳化時或其他情況下保持 GcmService 在後台執行。</string>
     <string name="self_check_name_oem_restriction">背景程式限制</string>
     <string name="self_check_resolution_oem_restriction">您的系統可能會限制背景程式。點擊此處開啟「Don\'t Kill My App!」網站並了解如何停用這些限制</string>
-    <string name="morphe_sign_in_with_google_microg_label">透過 MicroG RE 使用 Google 登入</string>
+    <!-- Shown when MicroG 7 or older, which has another package name, is still installed. -->
+    <string name="legacy_microg_title">舊版 MicroG 仍已安裝</string>
+    <string name="legacy_microg_uninstall_message">您的帳戶已從舊版 MicroG v%1$s 複製，且似乎沒有已安裝的應用程式再使用它了。\n\n您想要卸載舊版 MicroG 嗎？</string>
+    <string name="legacy_microg_in_use_message">您的帳戶已從舊版 MicroG v%1$s 複製，但以下應用程式仍在延用：\n\n%2$s\n\n請使用最新補丁對其再次進行補丁，以使用新版 MicroG。之後即可卸載舊版 MicroG。</string>
+    <string name="legacy_microg_uninstall">解除安裝</string>
+    <string name="legacy_microg_notification_text">似乎沒有應用程式再使用它了。點擊以卸載。</string>
+    <string name="morphe_sign_in_with_google_microg_label">透過 MicroG 使用 Google 帳號登入</string>
     <string name="self_check_patched_app_installed">使用 %1$s 執行</string>
     <string name="self_check_action_download_morphe">下載 Morphe</string>
     <!-- ABI mismatch: arm64 APK on 32-bit userspace -->
     <string name="abi_mismatch_title">安裝了錯誤的架構變體</string>
-    <string name="abi_mismatch_message">"此 MicroG-RE 版本僅包含 64 位元 (arm64) 庫，但此裝置正在執行 32 位元使用者空間。
+    <string name="abi_mismatch_message">"此 MicroG 版本僅包含 64 位元 (arm64) 函式庫，但此裝置運行的是 32 位元使用者空間。
 
-需要 Conscrypt 的功能（帳戶登入、串流媒體、BotGuard、偽裝影片串流、SponsorBlock、恢復 YouTube Dislike 等）將無法正常工作，並可能導致播放問題或「無法找到預設 SSL 提供者」。
+需要 Conscrypt 的功能（帳號登入、串流、BotGuard、偽裝影片串流、SponsorBlock、Return YouTube Dislike 等）將無法正常運作，並可能導致播放問題或 \"Unable to find a default SSL provider\"。
 
-請改為安裝 ARMv7 或通用 APK。"</string>
+請改安裝 ARMv7 或通用 APK。"</string>
     <string name="abi_mismatch_download_armv7">下載ARMv7 APK</string>
     <string name="abi_mismatch_downloading_title">正在下載正確的變體...</string>
+    <!-- Toast shown after a crash log file is written -->
+    <string name="crash_log_saved_documents">MicroG 崩潰記錄已儲存至使用者文件： %s</string>
+    <string name="crash_log_saved">MicroG 崩潰記錄已儲存： %s</string>
 </resources>
