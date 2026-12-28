@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 /*
  * SPDX-FileCopyrightText: 2024 microG Project Team
  * SPDX-License-Identifier: Apache-2.0
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -130,11 +132,13 @@ fun Modifier.applyViewInfo(viewInfo: BViewInfo?): Modifier {
         viewInfo?.height?.let {
             newModifier = newModifier.height(Dp(it))
         }
-        getColorByType(viewInfo?.borderColorType)?.let {
-            newModifier = newModifier.border(BorderStroke(1.dp, it), shape = RoundedCornerShape(5))
-        }
+        val borderColor = getColorByType(viewInfo?.borderColorType)
+        val shape = if (borderColor != null) RoundedCornerShape(4.dp) else RectangleShape
         getColorByType(viewInfo?.backgroundColorType)?.let {
-            newModifier = newModifier.background(it)
+            newModifier = newModifier.background(it, shape)
+        }
+        if (borderColor != null) {
+            newModifier = newModifier.border(BorderStroke(1.dp, borderColor), shape)
         }
         viewInfo?.startPadding?.let {
             newModifier = newModifier.padding(start = Dp(it.takeIf { it > 0 } ?: 0f))

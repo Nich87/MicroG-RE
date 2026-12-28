@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 package org.microg.vending.billing.core.ui
 
 import okio.ByteString
@@ -115,29 +116,15 @@ private fun parseAction(action: Action?, result: BAction): Boolean {
     return false
 }
 
-private fun parseAnimation(animation: Animation): BAnimation {
-    var type: Int? = null
-    var repeatCount: Int? = null
-    if (animation.type != 0) {
-        type = animation.type
-    }
-    if (animation.repeatCount != 0) {
-        repeatCount = animation.repeatCount
-    }
-    return BAnimation(type, repeatCount)
-}
+private fun parseAnimation(animation: Animation) = BAnimation(
+    type = animation.type?.takeIf { it != 0 },
+    repeatCount = animation.repeatCount?.takeIf { it != 0 }
+)
 
-private fun parseIconView(iconView: IconView): BIconView {
-    var type: Int? = null
-    var text: String? = null
-    if (iconView.type != 0) {
-        type = iconView.type
-    }
-    if (iconView.text?.isNotBlank() == true) {
-        text = iconView.text
-    }
-    return BIconView(type, text)
-}
+private fun parseIconView(iconView: IconView) = BIconView(
+    type = iconView.type?.takeIf { it != 0 },
+    text = iconView.text?.takeIf { it.isNotBlank() }
+)
 
 private fun parseInstrumentItemView(instrumentItemView: InstrumentItemView): BInstrumentItemView {
     var icon: BImageView? = null
@@ -199,27 +186,22 @@ private fun parseImageView(imageView: ImageView): BImageView {
     return BImageView(viewInfo, imageInfo, lightUrl, darkUrl, animation, iconView)
 }
 
-private fun parseTextInfo(textInfo: TextInfo): BTextInfo {
-    var colorType: ColorType? = null
-    var maxLines: Int? = null
-    var gravityList: List<BGravity>? = null
-    var textAlignmentType: TextAlignmentType? = null
-    var styleType: Int? = null
-    if (textInfo.maxLines != 0) {
-        maxLines = textInfo.maxLines
-    }
-    if (textInfo.gravity.isNotEmpty()) {
-        gravityList = textInfo.gravity.map { BGravity.values()[it] }
-    }
-    textInfo.textColorType?.let { colorType = ColorType.values()[it] }
-    if ((textInfo.textAlignmentType ?: 0) != 0) {
-        textAlignmentType = TextAlignmentType.values()[textInfo.textAlignmentType ?: 0]
-    }
-    if (textInfo.styleType != 0) {
-        styleType = textInfo.styleType
-    }
-    return BTextInfo(colorType, maxLines, gravityList, textAlignmentType, styleType)
-}
+private fun parseColorType(raw: Int?): ColorType? =
+    raw?.takeIf { it != 0 }?.let { value -> ColorType.entries.firstOrNull { it.value == value } }
+
+private fun parseGravity(values: List<Int>): List<BGravity>? =
+    values.mapNotNull { raw -> BGravity.entries.getOrNull(raw) }
+        .takeIf { it.isNotEmpty() }
+
+private fun parseTextInfo(textInfo: TextInfo) = BTextInfo(
+    colorType = parseColorType(textInfo.textColorType),
+    maxLines = textInfo.maxLines?.takeIf { it != 0 },
+    gravityList = parseGravity(textInfo.gravity),
+    textAlignmentType = textInfo.textAlignmentType?.takeIf { it != 0 }?.let { raw ->
+        TextAlignmentType.entries.getOrNull(raw)
+    },
+    styleType = textInfo.styleType?.takeIf { it != 0 }
+)
 
 private fun parseBulletSpan(bulletSpan: BulletSpan): BBulletSpan {
     return BBulletSpan(bulletSpan.gapWidth?.unitValue?.toInt() ?: 0)
@@ -353,140 +335,37 @@ private fun parseDividerView(dividerView: DividerView): BDividerView {
     return BDividerView()
 }
 
-private fun parseImageInfo(imageInfo: ImageInfo): BImageInfo {
-    var colorFilterValue: Int? = null
-    var colorFilterType: Int? = null
-    var filterMode: Int? = null
-    var scaleType: Int? = null
-    if (imageInfo.value_ != null) {
-        colorFilterValue = imageInfo.value_
-    } else if (imageInfo.valueType != null) {
-        colorFilterType = imageInfo.valueType
-    }
-    if (imageInfo.modeType != 0) {
-        filterMode = imageInfo.modeType
-    }
-    if (imageInfo.scaleType != 0) {
-        scaleType = imageInfo.scaleType
-    }
-    return BImageInfo(colorFilterValue, colorFilterType, filterMode, scaleType)
-}
+private fun parseImageInfo(imageInfo: ImageInfo) = BImageInfo(
+    colorFilterValue = imageInfo.value_?.takeIf { it != 0 },
+    colorFilterType = imageInfo.valueType?.takeIf { it != 0 },
+    filterMode = imageInfo.modeType?.takeIf { it != 0 },
+    scaleType = imageInfo.scaleType?.takeIf { it != 0 }
+)
 
-private fun parseViewInfo(viewInfo: ViewInfo): BViewInfo {
-    var tag: String? = null
-    var width: Float? = null
-    var height: Float? = null
-    var startMargin: Float? = null
-    var topMargin: Float? = null
-    var endMargin: Float? = null
-    var bottomMargin: Float? = null
-    var startPadding: Float? = null
-    var topPadding: Float? = null
-    var endPadding: Float? = null
-    var bottomPadding: Float? = null
-    var contentDescription: String? = null
-    var gravityList: List<BGravity>? = null
-    var backgroundColorType: ColorType? = null
-    var borderColorType: ColorType? = null
-    var action: BAction? = null
-    var visibilityType: Int? = null
+private fun parseSpacing(value: Float?, type: Int?): Float? =
+    type?.takeIf { it != 0 }?.let(::typeToDpSize) ?: value?.takeIf { it != 0f }
 
-    if (viewInfo.tag?.isNotBlank() == true) {
-        tag = viewInfo.tag
-    }
-    if (viewInfo.widthValue != 0f) {
-        width = viewInfo.widthValue
-    }
-    if (viewInfo.heightValue != 0f) {
-        height = viewInfo.heightValue
-    }
-    if (viewInfo.startMargin != 0f) {
-        startMargin = viewInfo.startMargin
-    }
-    if (viewInfo.topMargin != 0f) {
-        topMargin = viewInfo.topMargin
-    }
-    if (viewInfo.endMargin != 0f) {
-        endMargin = viewInfo.endMargin
-    }
-    if (viewInfo.bottomMargin != 0f) {
-        bottomMargin = viewInfo.bottomMargin
-    }
-    if (viewInfo.startPadding != 0f) {
-        startPadding = viewInfo.startPadding
-    }
-    if (viewInfo.topPadding != 0f) {
-        topPadding = viewInfo.topPadding
-    }
-    if (viewInfo.endPadding != 0f) {
-        endPadding = viewInfo.endPadding
-    }
-    if (viewInfo.bottomPadding != 0f) {
-        bottomPadding = viewInfo.bottomPadding
-    }
-    if (viewInfo.startMarginType != 0) {
-        startMargin = typeToDpSize(viewInfo.startMarginType ?: 0)
-    }
-    if (viewInfo.topMarginType != 0) {
-        topMargin = typeToDpSize(viewInfo.topMarginType ?: 0)
-    }
-    if (viewInfo.endMarginType != 0) {
-        endMargin = typeToDpSize(viewInfo.endMarginType ?: 0)
-    }
-    if (viewInfo.bottomMarginType != 0) {
-        bottomMargin = typeToDpSize(viewInfo.bottomMarginType ?: 0)
-    }
-    if (viewInfo.startPaddingType != 0) {
-        startPadding = typeToDpSize(viewInfo.startPaddingType ?: 0)
-    }
-    if (viewInfo.topPaddingType != 0) {
-        topPadding = typeToDpSize(viewInfo.topPaddingType ?: 0)
-    }
-    if (viewInfo.endPaddingType != 0) {
-        endPadding = typeToDpSize(viewInfo.endPaddingType ?: 0)
-    }
-    if (viewInfo.bottomPaddingType != 0) {
-        bottomPadding = typeToDpSize(viewInfo.bottomPaddingType ?: 0)
-    }
-    if (viewInfo.contentDescription?.isNotBlank() == true) {
-        contentDescription = viewInfo.contentDescription
-    }
-    if (viewInfo.gravity.isNotEmpty()) {
-        gravityList = viewInfo.gravity.map { BGravity.values()[it] }
-    }
-    if (viewInfo.backgroundColorType != 0) {
-        backgroundColorType = ColorType.values()[viewInfo.backgroundColorType ?: 0]
-    }
-    if (viewInfo.borderColorType != 0) {
-        borderColorType = ColorType.values()[viewInfo.borderColorType ?: 0]
-    }
-    if (viewInfo.action != null) {
-        action = BAction(ActionType.UNKNOWN)
-        parseAction(viewInfo.action, action)
-    }
-    if (viewInfo.visibilityType != 0) {
-        visibilityType = viewInfo.visibilityType
-    }
-    return BViewInfo(
-        tag,
-        width,
-        height,
-        startMargin,
-        topMargin,
-        endMargin,
-        bottomMargin,
-        startPadding,
-        topPadding,
-        endPadding,
-        bottomPadding,
-        contentDescription,
-        gravityList,
-        backgroundColorType,
-        borderColorType,
-        action,
-        visibilityType
-    )
-}
+private fun parseViewInfo(viewInfo: ViewInfo) = BViewInfo(
+    tag = viewInfo.tag?.takeIf { it.isNotBlank() },
+    width = viewInfo.widthValue?.takeIf { it != 0f },
+    height = viewInfo.heightValue?.takeIf { it != 0f },
+    startMargin = parseSpacing(viewInfo.startMargin, viewInfo.startMarginType),
+    topMargin = parseSpacing(viewInfo.topMargin, viewInfo.topMarginType),
+    endMargin = parseSpacing(viewInfo.endMargin, viewInfo.endMarginType),
+    bottomMargin = parseSpacing(viewInfo.bottomMargin, viewInfo.bottomMarginType),
+    startPadding = parseSpacing(viewInfo.startPadding, viewInfo.startPaddingType),
+    topPadding = parseSpacing(viewInfo.topPadding, viewInfo.topPaddingType),
+    endPadding = parseSpacing(viewInfo.endPadding, viewInfo.endPaddingType),
+    bottomPadding = parseSpacing(viewInfo.bottomPadding, viewInfo.bottomPaddingType),
+    contentDescription = viewInfo.contentDescription?.takeIf { it.isNotBlank() },
+    gravityList = parseGravity(viewInfo.gravity),
+    backgroundColorType = parseColorType(viewInfo.backgroundColorType),
+    borderColorType = parseColorType(viewInfo.borderColorType),
+    action = viewInfo.action?.let { action ->
+        BAction(ActionType.UNKNOWN).also { parseAction(action, it) }
+    },
+    visibilityType = viewInfo.visibilityType?.takeIf { it != 0 }
+)
 
 private fun parseContentComponent(contentComponent: ContentComponent): BComponent {
     val tag = contentComponent.tag

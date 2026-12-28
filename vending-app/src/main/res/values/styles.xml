@@ -4,6 +4,7 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 
+<!-- Modified by NPatch contributors for embedded billing integration (2026). -->
 <resources>
     <style name="Theme.Dialog.NoActionBar" parent="@android:style/Theme.Dialog">
         <item name="android:windowNoTitle">true</item>
@@ -22,6 +23,7 @@
     </style>
 
     <style name="InAppBillingStyle">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:windowIsTranslucent">true</item>

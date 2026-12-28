@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 /*
  * SPDX-FileCopyrightText: 2024 microG Project Team
  * SPDX-License-Identifier: Apache-2.0
@@ -111,7 +112,19 @@ fun InAppBillingTheme(
             // dim behind the sheet darkens it, so light icons)
             val window = (view.context as Activity).window
             window.statusBarColor = android.graphics.Color.TRANSPARENT
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            // Before API 26 the navigation buttons are always white.
+            window.navigationBarColor = if (SDK_INT < 26 && !darkTheme) {
+                android.graphics.Color.BLACK
+            } else {
+                android.graphics.Color.TRANSPARENT
+            }
+            if (SDK_INT >= 29) {
+                window.isNavigationBarContrastEnforced = false
+            }
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 

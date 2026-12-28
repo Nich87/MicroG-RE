@@ -86,7 +86,7 @@ allprojects {
     apply plugin: 'idea'
 
     group = providers.gradleProperty('group').getOrElse('com.github.Nich87.MicroG-RE')
-    version = providers.gradleProperty('version').getOrElse('8.0.0-npatch1')
+    version = providers.gradleProperty('version').getOrElse('8.0.0-npatch2')
     ext.vendingAppVersionName = ourVendingVersionName
     ext.vendingAppVersionCode = ourVendingVersionCode
     ext.appVersionCode = ourGmsVersionCode

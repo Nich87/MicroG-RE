@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 /*
  * SPDX-FileCopyrightText: 2024 microG Project Team
  * SPDX-License-Identifier: Apache-2.0
@@ -17,7 +18,8 @@ data class BillingUiViewState(
     val showScreen: BScreen = BScreen(),
     val result: Bundle = Bundle.EMPTY,
     val actionContextList: MutableList<ByteArray> = mutableListOf(),
-    val onClickAction: (BAction?) -> Unit
+    val onClickAction: (BAction?) -> Unit,
+    val onDismiss: () -> Unit = {}
 )
 
 data class PasswdInputViewState(

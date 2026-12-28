@@ -66,7 +66,8 @@ class InAppBillingViewModel : ViewModel() {
         private set
     var billingUiViewState by mutableStateOf(
         value = BillingUiViewState(
-            onClickAction = ::handleClickAction
+            onClickAction = ::handleClickAction,
+            onDismiss = ::close
         )
     )
         private set

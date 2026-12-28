@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 /*
  * SPDX-FileCopyrightText: 2024 microG Project Team
  * SPDX-License-Identifier: Apache-2.0
@@ -15,26 +16,31 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import coil.ImageLoader
 import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
 import com.android.vending.R
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import org.microg.vending.billing.TAG
+import org.microg.vending.billing.containsAny
 import org.microg.vending.billing.core.ui.*
 import org.microg.vending.billing.ui.logic.BillingUiViewState
 import org.microg.vending.billing.ui.logic.InAppBillingViewModel
@@ -45,20 +51,27 @@ import org.microg.vending.billing.ui.widgets.PasswdInputDialog
 val LocalBillingUiViewState =
     compositionLocalOf<BillingUiViewState> { error("No default value provided.") }
 
-@Composable
-fun SetStatusBarColor(color: Color) {
-    val systemUiController = rememberSystemUiController()
-    SideEffect {
-        systemUiController.setSystemBarsColor(color)
-    }
+private val LocalBillingImageLoader = staticCompositionLocalOf<ImageLoader> {
+    error("No billing image loader provided.")
 }
 
 @RequiresApi(21)
 @Composable
 fun BillingUiPage(viewModel: InAppBillingViewModel) {
+    val context = LocalContext.current.applicationContext
+    val imageLoader = remember(context) {
+        ImageLoader.Builder(context)
+            .components { add(SvgDecoder.Factory()) }
+            .build()
+    }
+    DisposableEffect(imageLoader) {
+        onDispose { imageLoader.shutdown() }
+    }
     InAppBillingTheme {
-        SetStatusBarColor(MaterialTheme.colorScheme.background)
-        CompositionLocalProvider(LocalBillingUiViewState provides viewModel.billingUiViewState) {
+        CompositionLocalProvider(
+            LocalBillingUiViewState provides viewModel.billingUiViewState,
+            LocalBillingImageLoader provides imageLoader
+        ) {
             BillingUiView(viewModel.billingUiViewState)
         }
         LoadingDialog(viewModel.loadingDialogVisible)
@@ -74,13 +87,12 @@ private fun BillingUiView(viewState: BillingUiViewState) {
         if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "OnBackPressed")
     }
     Surface(
-        modifier = Modifier
-            .wrapContentHeight()
-            .wrapContentWidth(),
+        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
         ) {
             UIComponents(viewState)
         }
@@ -161,10 +173,16 @@ private fun UIComponent(
                 component.iconTextCombinationView!!
             )
 
-            ViewType.CLICKABLETEXTVIEW -> ClickableTextView(
-                modifier = applyAlignment(Modifier, component.viewInfo),
-                component.clickableTextView!!
-            )
+            ViewType.CLICKABLETEXTVIEW -> {
+                val clickableText = component.clickableTextView!!
+                ClickableTextView(
+                    modifier = applyAlignment(
+                        applyAlignment(Modifier, component.viewInfo),
+                        clickableText.playTextView?.viewInfo
+                    ),
+                    clickableText
+                )
+            }
 
             ViewType.VIEWGROUP -> ViewGroup(
                 modifier = applyAlignment(Modifier, component.viewInfo),
@@ -175,10 +193,16 @@ private fun UIComponent(
                 modifier = applyAlignment(Modifier, component.viewInfo)
             )
 
-            ViewType.MODULOIMAGEVIEW -> ModuloImageView(
-                modifier = applyAlignment(Modifier, component.viewInfo),
-                component.moduloImageView!!
-            )
+            ViewType.MODULOIMAGEVIEW -> {
+                val moduloImage = component.moduloImageView!!
+                ModuloImageView(
+                    modifier = applyAlignment(
+                        applyAlignment(Modifier, component.viewInfo),
+                        moduloImage.imageView?.viewInfo
+                    ),
+                    moduloImage
+                )
+            }
 
             ViewType.BUTTONGROUPVIEW -> ButtonGroupView(
                 modifier = applyAlignment(Modifier, component.viewInfo),
@@ -224,7 +248,7 @@ private fun PlayTextView(
         textAlign = getTextAlignment(data.textInfo),
         maxLines = data.textInfo?.maxLines ?: Int.MAX_VALUE,
         modifier = modifier.applyViewInfo(data.viewInfo),
-        lineHeight = fontSize.times(1.1)
+        lineHeight = fontSize.times(1.3)
     )
 }
 
@@ -233,11 +257,7 @@ private fun IconTextCombinationView(
     modifier: Modifier = Modifier,
     data: BIconTextCombinationView
 ) {
-    Column(
-        modifier = modifier
-            .wrapContentHeight()
-            .wrapContentWidth()
-    ) {
+    Column(modifier = modifier.fillMaxWidth().wrapContentHeight()) {
         //角标
         data.badgeTextView?.let {
             PlayTextView(
@@ -246,70 +266,47 @@ private fun IconTextCombinationView(
             )
         }
         Row(
-            modifier = Modifier
-                .wrapContentHeight()
-                .wrapContentWidth(),
+            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            data.headerImageView?.let {
+            data.headerImageView?.let { header ->
                 ImageView(
-                    data = it,
-                    modifier = applyAlignment(Modifier, it.viewInfo),
+                    data = header,
+                    modifier = applyAlignment(Modifier, header.viewInfo),
                 )
+                val firstLine = data.middleTextViewList?.firstOrNull()
+                val firstText = data.playTextView ?: firstLine?.playTextView1 ?: firstLine?.playTextView2
+                if ((header.viewInfo?.endMargin ?: 0f) <= 0f &&
+                    (data.viewInfo?.startMargin ?: 0f) <= 0f &&
+                    (firstText?.viewInfo?.startMargin ?: 0f) <= 0f
+                ) {
+                    Spacer(Modifier.width(16.dp))
+                }
             }
             data.playTextView?.let {
                 PlayTextView(modifier = applyAlignment(Modifier, it.viewInfo), data = it)
             }
-            if (data.middleTextViewList == null)
-                return
+            val footer = data.footerImageGroup?.takeIf { it.imageViews.isNotEmpty() }
+            if (data.middleTextViewList == null && footer == null) return
             Column(
-                modifier = applyAlignment(Modifier, data.viewInfo)
+                modifier = applyAlignment(Modifier.weight(1f), data.viewInfo)
                     .applyViewInfo(data.viewInfo)
-                    .wrapContentHeight()
-                    .wrapContentWidth()
+                    .wrapContentHeight(),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                for (singleLineTextView in data.middleTextViewList) {
-                    Row(
-                        modifier = Modifier
-                            .wrapContentWidth()
-                            .wrapContentHeight()
-                    ) {
-                        singleLineTextView.playTextView1?.let {
-                            PlayTextView(
-                                applyAlignment(
-                                    Modifier,
-                                    it.viewInfo
-                                ).wrapContentWidth(align = Alignment.CenterHorizontally),
-                                data = it
-                            )
-                        }
-                        singleLineTextView.playTextView2?.let {
-                            PlayTextView(
-                                applyAlignment(
-                                    Modifier,
-                                    it.viewInfo
-                                ).fillMaxWidth(),
-                                data = it
-                            )
-                        }
-                    }
+                for (line in data.middleTextViewList.orEmpty()) {
+                    SingleLineTextView(line)
                 }
             }
-            if (data.footerImageGroup?.imageViews?.isNotEmpty() == true) {
-                val viewInfo = data.footerImageGroup.viewInfo
-                val imageViews = data.footerImageGroup.imageViews
-                Spacer(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                )
+            if (footer != null) {
+                val viewInfo = footer.viewInfo
                 Column(
                     modifier = applyAlignment(Modifier, viewInfo)
                         .applyViewInfo(viewInfo)
                         .wrapContentHeight()
                         .wrapContentWidth()
                 ) {
-                    imageViews.forEach {
+                    footer.imageViews.forEach {
                         ImageView(
                             data = it,
                             modifier = applyAlignment(Modifier, it.viewInfo),
@@ -317,6 +314,32 @@ private fun IconTextCombinationView(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SingleLineTextView(line: BSingleLineTextView) {
+    val text1 = line.playTextView1
+    val text2 = line.playTextView2
+    val alignText2End = text2?.textInfo?.textAlignmentType == TextAlignmentType.TEXT_ALIGNMENT_VIEW_END ||
+        text2?.viewInfo?.gravityList?.containsAny(listOf(BGravity.END, BGravity.RIGHT)) == true
+    val rowModifier = if (alignText2End) Modifier.fillMaxWidth() else Modifier.wrapContentWidth()
+    Row(
+        modifier = rowModifier.wrapContentHeight(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (text1 != null) {
+            val modifier = if (alignText2End) Modifier.weight(1f) else Modifier.wrapContentWidth()
+            PlayTextView(applyAlignment(modifier, text1.viewInfo), text1)
+        } else if (alignText2End) {
+            Spacer(Modifier.weight(1f))
+        }
+        if (text2 != null) {
+            if (!alignText2End && text1 != null && (text2.viewInfo?.startMargin ?: 0f) <= 0f) {
+                Spacer(Modifier.width(6.dp))
+            }
+            PlayTextView(applyAlignment(Modifier.wrapContentWidth(), text2.viewInfo), text2)
         }
     }
 }
@@ -355,63 +378,32 @@ private fun InstrumentItemView(
     }
 
     Row(
-        modifier = newModify
+        modifier = newModify,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        data.icon?.let {
+        data.icon?.let { icon ->
             ImageView(
-                data = it,
-                modifier = applyAlignment(Modifier, it.viewInfo)
-                    .align(Alignment.CenterVertically),
+                data = icon,
+                modifier = applyAlignment(Modifier, icon.viewInfo),
                 size = DpSize(32.dp, 32.dp)
             )
+            if ((icon.viewInfo?.endMargin ?: 0f) <= 0f && (data.text?.viewInfo?.startMargin ?: 0f) <= 0f) {
+                Spacer(Modifier.width(16.dp))
+            }
         }
-        if (data.text != null || data.tips != null) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterVertically)
-                    .wrapContentSize(),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.Center
-            ) {
-                data.text?.let {
-                    PlayTextView(
-                        applyAlignment(
-                            Modifier,
-                            it.viewInfo
-                        ).wrapContentSize(),
-                        data = it
-                    )
-                }
-                data.tips?.let {
-                    PlayTextView(
-                        applyAlignment(
-                            Modifier,
-                            it.viewInfo
-                        ).wrapContentSize(),
-                        data = it
-                    )
-                }
-                data.extraInfo?.let {
-                    PlayTextView(
-                        applyAlignment(
-                            Modifier,
-                            it.viewInfo
-                        ).wrapContentSize(),
-                        data = it
-                    )
-                }
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Center
+        ) {
+            for (text in listOfNotNull(data.text, data.tips, data.extraInfo)) {
+                PlayTextView(applyAlignment(Modifier, text.viewInfo).wrapContentSize(), text)
             }
         }
         data.state?.let {
-            Spacer(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            )
             ImageView(
                 data = it,
-                modifier = applyAlignment(Modifier, it.viewInfo)
-                    .align(Alignment.CenterVertically),
+                modifier = applyAlignment(Modifier, it.viewInfo),
                 size = DpSize(32.dp, 32.dp)
             )
         }
@@ -430,16 +422,16 @@ private fun ButtonGroupView(
         modifier = modifier
             .wrapContentHeight(align = Alignment.CenterVertically)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         data.buttonViewList.forEach {
             Button(
                 onClick = { viewState.onClickAction(it.action) },
-                shape = RoundedCornerShape(10),
-                modifier = modifier
+                shape = CircleShape,
+                modifier = Modifier
                     .weight(1f)
-                    .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp),
-                contentPadding = PaddingValues(7.dp)
+                    .defaultMinSize(minWidth = 1.dp, minHeight = 44.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = it.text
@@ -456,13 +448,15 @@ private fun ImageView(
     size: DpSize? = null,
 ) {
     ((if (isSystemInDarkTheme()) data.darkUrl else data.lightUrl) ?: data.darkUrl
-    ?: data.lightUrl)?.let {
+    ?: data.lightUrl)?.let { url ->
+        val info = data.viewInfo
+        val isThumbnail = info?.width != null && info.width == info.height && info.width >= 32f
+        val imageModifier = modifier.applyViewInfo(info).applySize(size)
         AsyncImage(
-            modifier = modifier
-                .applyViewInfo(data.viewInfo)
-                .applySize(size),
-            model = it,
-            contentDescription = data.viewInfo?.contentDescription,
+            modifier = if (isThumbnail) imageModifier.clip(RoundedCornerShape(8.dp)) else imageModifier,
+            model = url,
+            imageLoader = LocalBillingImageLoader.current,
+            contentDescription = info?.contentDescription,
             colorFilter = getColorFilter(data.imageInfo),
             contentScale = getContentScale(data.imageInfo) ?: ContentScale.Fit
         )
@@ -503,13 +497,48 @@ private fun ImageView(
                 contentDescription = data.viewInfo?.contentDescription
             )
 
+            23 -> {
+                val viewState = LocalBillingUiViewState.current
+                val action = data.viewInfo?.action
+                val handledByViewInfo = action?.uiInfo?.uiType == UIType.BILLING_PROFILE_SCREEN_ABANDON
+                val closeModifier = modifier
+                    .applyViewInfo(data.viewInfo)
+                    .let { base ->
+                        if (handledByViewInfo) base else base.clickable { viewState.onDismiss() }
+                    }
+                Box(
+                    modifier = closeModifier,
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        modifier = Modifier.size(20.dp),
+                        contentDescription = data.viewInfo?.contentDescription,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             27 -> Icon(
                 Icons.Outlined.Info,
                 modifier = modifier
                     .applyViewInfo(data.viewInfo)
-                    .size(11.dp),
+                    .size(14.dp),
                 contentDescription = data.viewInfo?.contentDescription
             )
+
+            29 -> {
+                val hasExplicitSize = size != null || data.viewInfo?.width != null || data.viewInfo?.height != null
+                Image(
+                    painter = painterResource(R.drawable.ic_play_points),
+                    modifier = modifier
+                        .applyViewInfo(data.viewInfo)
+                        .applySize(size)
+                        .let { base -> if (hasExplicitSize) base else base.size(24.dp) },
+                    contentDescription = data.viewInfo?.contentDescription,
+                    contentScale = ContentScale.Fit
+                )
+            }
 
             99 -> Image(
                 painter = painterResource(R.drawable.google_play),
@@ -519,6 +548,13 @@ private fun ImageView(
                 contentDescription = data.viewInfo?.contentDescription,
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
             )
+
+            else -> if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(
+                    TAG,
+                    "Unhandled iconView type=${it.type}, size=${data.viewInfo?.width}x${data.viewInfo?.height}"
+                )
+            }
         }
     }
 }
@@ -539,15 +575,20 @@ private fun ViewGroup(
     data: BViewGroup
 ) {
     Row(
-        modifier = modifier
-            .wrapContentHeight()
-            .wrapContentHeight()
+        modifier = modifier.fillMaxWidth().wrapContentHeight(),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        data.imageView1?.let {
+            ImageView(modifier = applyAlignment(Modifier, it.viewInfo), data = it)
+        }
         data.imageView2?.let {
             ImageView(modifier = applyAlignment(Modifier, it.viewInfo), data = it)
         }
         data.playTextView?.let {
             PlayTextView(modifier = applyAlignment(Modifier, it.viewInfo), data = it)
+        }
+        data.imageView4?.let {
+            ImageView(modifier = applyAlignment(Modifier, it.viewInfo), data = it)
         }
         data.imageView3?.let {
             Spacer(modifier = Modifier.weight(1f))
@@ -560,8 +601,9 @@ private fun ViewGroup(
 private fun DividerView(
     modifier: Modifier = Modifier
 ) {
-    Divider(
-        modifier = modifier
+    HorizontalDivider(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     )
 }
 

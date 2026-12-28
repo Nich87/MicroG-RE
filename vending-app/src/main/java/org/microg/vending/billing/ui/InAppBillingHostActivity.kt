@@ -15,7 +15,6 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -23,6 +22,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.core.os.bundleOf
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.android.billingclient.api.BillingClient
 import com.google.android.gms.wallet.firstparty.WalletCustomTheme
@@ -108,14 +109,16 @@ class InAppBillingHostActivity : ComponentActivity() {
     }
 
     private fun initWindow() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         val lp = window.attributes
         lp.width = getWindowWidth(this)
         lp.height = WindowManager.LayoutParams.WRAP_CONTENT
         lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         window.attributes = lp
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
+        }
     }
 
     private fun openPaymentMethodActivity(src: String?, account: Account?) {

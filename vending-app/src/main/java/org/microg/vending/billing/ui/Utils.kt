@@ -1,3 +1,4 @@
+// Modified by NPatch contributors for embedded billing integration (2026).
 /*
  * SPDX-FileCopyrightText: 2024 microG Project Team
  * SPDX-License-Identifier: Apache-2.0
@@ -17,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import org.microg.vending.billing.TAG
+import org.microg.vending.billing.containsAny
 import org.microg.vending.billing.core.ui.BGravity
 import org.microg.vending.billing.core.ui.BImageInfo
 import org.microg.vending.billing.core.ui.BTextInfo
@@ -80,6 +82,7 @@ fun getFontSizeByType(t: Int?): TextUnit {
     return when (t) {
         10 -> 18.sp
         12 -> 16.sp
+        13 -> 14.sp
         14 -> 14.sp
         20 -> 14.sp
         21 -> 12.sp
@@ -93,11 +96,11 @@ fun getFontSizeByType(t: Int?): TextUnit {
 
 fun getTextAlignment(textInfo: BTextInfo?): TextAlign {
     val gravitys = textInfo?.gravityList
-    if (gravitys?.containsAll(listOf(BGravity.LEFT, BGravity.START)) == true)
+    if (gravitys?.containsAny(listOf(BGravity.LEFT, BGravity.START)) == true)
         return TextAlign.Left
-    if (gravitys?.containsAll(listOf(BGravity.CENTER, BGravity.CENTER_HORIZONTAL)) == true)
+    if (gravitys?.containsAny(listOf(BGravity.CENTER, BGravity.CENTER_HORIZONTAL)) == true)
         return TextAlign.Center
-    if (gravitys?.containsAll(listOf(BGravity.RIGHT, BGravity.END)) == true)
+    if (gravitys?.containsAny(listOf(BGravity.RIGHT, BGravity.END)) == true)
         return TextAlign.Right
     return when (val t = textInfo?.textAlignmentType) {
         TextAlignmentType.TEXT_ALIGNMENT_TEXT_END -> TextAlign.Right
